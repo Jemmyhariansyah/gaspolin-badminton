@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">
+  <defs>
+    <linearGradient id="sk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6f9b8"/>
+    </linearGradient>
+    <radialGradient id="cork" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#e8ff7a"/>
+      <stop offset="1" stop-color="#9bd21a"/>
+    </radialGradient>
+  </defs>
+  <!-- rok bulu -->
+  <path d="M12 8 L108 8 L76 112 L44 112 Z" fill="url(#sk)" stroke="#c9d6e8" stroke-width="2" stroke-linejoin="round"/>
+  <g stroke="#c9d6e8" stroke-width="1.6">
+    <path d="M28 8 L50 112M44 8 L54 112M60 8 L60 112M76 8 L66 112M92 8 L70 112"/>
+  </g>
+  <path d="M22 40 Q60 50 98 40M32 72 Q60 80 88 72" fill="none" stroke="#9bd21a" stroke-width="4" stroke-linecap="round"/>
+  <!-- gabus -->
+  <path d="M40 110 H80 V122 A20 20 0 0 1 40 122 Z" fill="url(#cork)"/>
+  <rect x="38" y="106" width="44" height="8" rx="3" fill="#0f1b3d"/>
+</svg>

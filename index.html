@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaspolin Badminton — Komunitas Mabar Badminton</title>
+  <meta name="description" content="Gaspolin Badminton: cari teman mabar badminton, sewa lapangan, sparring antar klub, dan ikut turnamen komunitas di kotamu." />
+  <meta name="theme-color" content="#0f1b3d" />
+  <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <meta property="og:title" content="Gaspolin Badminton — Komunitas Mabar Badminton" />
+  <meta property="og:image" content="assets/img/logo-gaspolin.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="logo" aria-label="Gaspolin Badminton, ke beranda">
+        <img src="assets/img/logo-gaspolin.png" alt="Logo Gaspolin Badminton" width="48" height="48" />
+        <span class="logo__text"><b>GASPOLIN</b><small>BADMINTON</small></span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navigasi utama">
+        <a href="#mabar">Mabar</a>
+        <a href="#lapangan">Sewa Lapangan</a>
+        <a href="#mabar" data-chip="Sparring">Sparring</a>
+        <a href="#pemain">Ranking</a>
+        <a href="#berita">Berita</a>
+        <a href="#faq">FAQ</a>
+        <a href="#gabung" class="btn btn--dark nav__cta">Gabung Komunitas</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero__blob hero__blob--1"></div>
+      <div class="hero__blob hero__blob--2"></div>
+      <div class="hero__blob hero__blob--3"></div>
+
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <div class="social-proof">
+            <div class="avatars">
+              <span style="--c1:#f97316;--c2:#ec4899">RA</span>
+              <span style="--c1:#3b82f6;--c2:#22d3ee">BS</span>
+              <span style="--c1:#84cc16;--c2:#16a34a">DN</span>
+              <span style="--c1:#a855f7;--c2:#6366f1">FT</span>
+            </div>
+            <p>Lebih dari <b>12.000 pemain</b> di 40 kota se-Indonesia</p>
+          </div>
+
+          <h1>Mabar Badminton<br />Jadi Lebih Gampang</h1>
+          <p class="hero__lead">Cari teman main bareng, sewa lapangan, cari lawan sparring, sampai ikut turnamen — semua dalam satu komunitas.</p>
+
+          <!-- Search widget (fitur seperti AYO) -->
+          <form class="search" id="heroSearch" autocomplete="off">
+            <div class="search__tabs" role="tablist">
+              <button type="button" class="is-active" data-mode="mabar" role="tab" aria-selected="true">Cari Mabar</button>
+              <button type="button" data-mode="lapangan" role="tab" aria-selected="false">Sewa Lapangan</button>
+              <button type="button" data-mode="sparring" role="tab" aria-selected="false">Sparring</button>
+            </div>
+            <div class="search__row">
+              <label class="search__field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <select id="searchCity" aria-label="Pilih kota">
+                  <option value="">Semua kota</option>
+                </select>
+              </label>
+              <label class="search__field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                <select id="searchLevel" aria-label="Pilih level">
+                  <option value="">Semua level</option>
+                  <option>Pemula</option>
+                  <option>Menengah</option>
+                  <option>Mahir</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn--lime">Cari Sekarang</button>
+            </div>
+          </form>
+
+          <div class="trusted">
+            <p>Didukung oleh:</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Shuttle.co</li>
+              <li><svg viewBox="0 0 24 24"><path d="M4 20 20 4M7 4h13v13"/></svg>RaketPro</li>
+              <li><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 4v16"/></svg>GORku</li>
+              <li><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Zm-9 9 9 5 9-5"/></svg>SportHub</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+          <div class="hero__glow"></div>
+
+          <!-- Raket 1 -->
+          <svg class="racket racket--a" viewBox="0 0 300 660">
+            <defs>
+              <linearGradient id="frameA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff8a00"/><stop offset=".5" stop-color="#ff2d75"/><stop offset="1" stop-color="#7c3aed"/>
+              </linearGradient>
+              <radialGradient id="faceA" cx=".35" cy=".3" r=".9">
+                <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/><stop offset=".5" stop-color="#ff4d8d" stop-opacity=".35"/><stop offset="1" stop-color="#6d28d9" stop-opacity=".35"/>
+              </radialGradient>
+              <clipPath id="headA"><ellipse cx="150" cy="175" rx="108" ry="146"/></clipPath>
+              <pattern id="strings" width="13" height="13" patternUnits="userSpaceOnUse">
+                <path d="M0 0H13M0 0V13" stroke="#fff" stroke-width="1.4" stroke-opacity=".85"/>
+              </pattern>
+            </defs>
+            <ellipse cx="150" cy="175" rx="108" ry="146" fill="url(#faceA)"/>
+            <rect x="30" y="20" width="240" height="320" fill="url(#strings)" clip-path="url(#headA)"/>
+            <ellipse cx="150" cy="175" rx="115" ry="153" fill="none" stroke="url(#frameA)" stroke-width="16"/>
+            <path d="M118 322 L146 392 M182 322 L154 392" stroke="url(#frameA)" stroke-width="10" stroke-linecap="round"/>
+            <rect x="145" y="385" width="10" height="135" rx="5" fill="#1f2a4d"/>
+            <rect x="133" y="512" width="34" height="138" rx="12" fill="#111a33"/>
+            <g stroke="#ff2d75" stroke-width="3" opacity=".9"><path d="M134 535l32-10M134 560l32-10M134 585l32-10M134 610l32-10M134 635l32-10"/></g>
+            <text x="150" y="472" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="2" transform="rotate(-90 150 472)">GASPOLIN</text>
+          </svg>
+
+          <!-- Raket 2 -->
+          <svg class="racket racket--b" viewBox="0 0 300 660">
+            <defs>
+              <linearGradient id="frameB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#84cc16"/>
+              </linearGradient>
+              <radialGradient id="faceB" cx=".6" cy=".35" r=".9">
+                <stop offset="0" stop-color="#a3e635" stop-opacity=".5"/><stop offset=".55" stop-color="#22d3ee" stop-opacity=".3"/><stop offset="1" stop-color="#1d4ed8" stop-opacity=".4"/>
+              </radialGradient>
+              <clipPath id="headB"><ellipse cx="150" cy="175" rx="108" ry="146"/></clipPath>
+            </defs>
+            <ellipse cx="150" cy="175" rx="108" ry="146" fill="url(#faceB)"/>
+            <rect x="30" y="20" width="240" height="320" fill="url(#strings)" clip-path="url(#headB)"/>
+            <ellipse cx="150" cy="175" rx="115" ry="153" fill="none" stroke="url(#frameB)" stroke-width="16"/>
+            <path d="M118 322 L146 392 M182 322 L154 392" stroke="url(#frameB)" stroke-width="10" stroke-linecap="round"/>
+            <rect x="145" y="385" width="10" height="135" rx="5" fill="#1f2a4d"/>
+            <rect x="133" y="512" width="34" height="138" rx="12" fill="#111a33"/>
+            <g stroke="#a3e635" stroke-width="3" opacity=".9"><path d="M134 535l32-10M134 560l32-10M134 585l32-10M134 610l32-10M134 635l32-10"/></g>
+            <text x="150" y="472" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="2" transform="rotate(-90 150 472)">SMASH PRO</text>
+          </svg>
+
+          <!-- Kok / shuttlecock -->
+          <img class="shuttle shuttle--1" src="assets/img/shuttlecock.svg" alt="" />
+          <img class="shuttle shuttle--2" src="assets/img/shuttlecock.svg" alt="" />
+
+          <div class="float-card float-card--quote">
+            <div class="float-card__head">
+              <span class="mini-avatar" style="--c1:#0ea5e9;--c2:#6366f1">DA</span>
+              <div><b>Dimas Aditya</b><small>Member sejak 2024</small></div>
+            </div>
+            <p>“Dulu main sendirian, sekarang tiap minggu dapat teman mabar baru!”</p>
+            <div class="stars">★★★★★</div>
+          </div>
+
+          <button class="float-card float-card--video" id="videoBtn" type="button" aria-label="Tonton highlight">
+            <span class="float-card__thumb" data-court="12"></span>
+            <span class="video-label"><span class="play">▶</span>TONTON HIGHLIGHT</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FITUR ============ -->
+    <section class="section features" id="fitur">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <span class="eyebrow">Semua yang kamu butuh</span>
+          <h2>Satu Komunitas, Banyak Cara Main</h2>
+          <p>Dari main santai sepulang kerja sampai turnamen antar klub.</p>
+        </div>
+        <div class="features__grid">
+          <article class="feature">
+            <div class="feature__icon" style="--bg:#ecfccb;--fg:#4d7c0f"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6M15 14.2c2.9-.4 5.6 1.5 6.3 5"/></svg></div>
+            <h3>Main Bareng</h3>
+            <p>Gabung sesi mabar sesuai level dan jadwalmu. Bayar per orang, tinggal datang.</p>
+            <a href="#mabar">Cari mabar →</a>
+          </article>
+          <article class="feature">
+            <div class="feature__icon" style="--bg:#e0f2fe;--fg:#0369a1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h18"/></svg></div>
+            <h3>Sewa Lapangan</h3>
+            <p>Bandingkan GOR terdekat: harga per jam, fasilitas, dan rating dari pemain.</p>
+            <a href="#lapangan">Lihat lapangan →</a>
+          </article>
+          <article class="feature">
+            <div class="feature__icon" style="--bg:#fce7f3;--fg:#be185d"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 4-6-6 4-4Z"/><circle cx="6" cy="6" r="2"/></svg></div>
+            <h3>Cari Lawan Sparring</h3>
+            <p>Tantang klub lain dengan level setara dan uji kemampuan timmu.</p>
+            <a href="#mabar" data-chip="Sparring">Cari lawan →</a>
+          </article>
+          <article class="feature">
+            <div class="feature__icon" style="--bg:#ede9fe;--fg:#6d28d9"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></div>
+            <h3>Turnamen &amp; Liga</h3>
+            <p>Ikut kompetisi komunitas berkala dengan bagan, jadwal, dan hasil yang jelas.</p>
+            <a href="#mabar" data-chip="Turnamen">Lihat turnamen →</a>
+          </article>
+          <article class="feature">
+            <div class="feature__icon" style="--bg:#fef3c7;--fg:#b45309"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+            <h3>Ranking &amp; Statistik</h3>
+            <p>Catat skor tiap pertandingan, pantau win rate, dan naik peringkat.</p>
+            <a href="#pemain">Lihat ranking →</a>
+          </article>
+          <article class="feature">
+            <div class="feature__icon" style="--bg:#dcfce7;--fg:#15803d"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></div>
+            <h3>Klub &amp; Komunitas</h3>
+            <p>Bikin klub sendiri, kelola anggota, dan umumkan jadwal rutin.</p>
+            <a href="#gabung">Buat klub →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JADWAL MABAR ============ -->
+    <section class="section" id="mabar">
+      <div class="container">
+        <div class="section__head section__head--split">
+          <div>
+            <h2>Jadwal Mabar Terdekat</h2>
+            <p class="result-info" id="eventInfo"></p>
+          </div>
+          <div class="carousel-nav">
+            <button class="round-btn" data-scroll="eventTrack" data-dir="-1" aria-label="Sebelumnya">←</button>
+            <button class="round-btn" data-scroll="eventTrack" data-dir="1" aria-label="Berikutnya">→</button>
+          </div>
+        </div>
+
+        <div class="chips" id="eventChips" role="tablist" aria-label="Filter level">
+          <button class="chip is-active" data-filter="Semua">Semua</button>
+          <button class="chip" data-filter="Pemula">Pemula</button>
+          <button class="chip" data-filter="Menengah">Menengah</button>
+          <button class="chip" data-filter="Mahir">Mahir</button>
+          <button class="chip" data-filter="Sparring">Sparring</button>
+          <button class="chip" data-filter="Turnamen">Turnamen</button>
+        </div>
+
+        <div class="track" id="eventTrack"></div>
+        <p class="empty" id="eventEmpty" hidden>Belum ada jadwal yang cocok. <button class="link-btn" id="resetFilter">Lihat semua jadwal</button></p>
+      </div>
+    </section>
+
+    <!-- ============ SEWA LAPANGAN ============ -->
+    <section class="section section--tint" id="lapangan">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <h2>Lapangan Populer</h2>
+          <p id="venueInfo">GOR pilihan member dengan harga dan fasilitas yang transparan.</p>
+        </div>
+        <div class="venue-grid" id="venueGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ BERITA ============ -->
+    <section class="section" id="berita">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <h2>Kabar Terbaru Komunitas</h2>
+          <p>Tips main, liputan turnamen, dan cerita dari lapangan.</p>
+        </div>
+        <article class="news-feature" id="newsFeature"></article>
+
+        <div class="section__head section__head--split news-recent-head">
+          <h3>Berita lainnya</h3>
+          <a href="#berita" class="btn btn--dark btn--sm">Semua berita</a>
+        </div>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <div class="faq__blob"></div>
+      <div class="container">
+        <div class="section__head section__head--center">
+          <h2>Ada Pertanyaan? Ini Jawabannya</h2>
+          <p>Hal yang paling sering ditanyakan member baru.</p>
+        </div>
+        <div class="faq__wrap">
+          <div class="faq__tabs" id="faqTabs" role="tablist"></div>
+          <div class="faq__list" id="faqList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PEMAIN TERAKTIF / RANKING ============ -->
+    <section class="section" id="pemain">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <h2>Pemain Teraktif Bulan Ini</h2>
+          <p>Peringkat berdasarkan poin dari mabar, sparring, dan turnamen.</p>
+        </div>
+        <div class="players">
+          <button class="round-btn round-btn--ghost" data-scroll="playerTrack" data-dir="-1" aria-label="Sebelumnya">‹</button>
+          <div class="track track--players" id="playerTrack"></div>
+          <button class="round-btn round-btn--ghost" data-scroll="playerTrack" data-dir="1" aria-label="Berikutnya">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROMO BANNER ============ -->
+    <section class="section section--pt0">
+      <div class="container">
+        <div class="promo">
+          <div class="promo__text">
+            <h2>Punya Jadwal Rutin?<br />Jadi Host Mabar.</h2>
+            <p>Buka sesi mabar, atur kuota dan harga per orang, lalu biarkan komunitas mengisi lapangan untukmu.</p>
+            <a href="#gabung" class="btn btn--lime">Buat Sesi Mabar</a>
+          </div>
+          <div class="promo__art" aria-hidden="true">
+            <svg class="promo__racket promo__racket--1" viewBox="0 0 300 660"><use href="#promoRacket"/></svg>
+            <svg class="promo__racket promo__racket--2" viewBox="0 0 300 660"><use href="#promoRacket"/></svg>
+            <img class="promo__shuttle" src="assets/img/shuttlecock.svg" alt="" />
+            <img class="promo__shuttle promo__shuttle--2" src="assets/img/shuttlecock.svg" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JOIN / NEWSLETTER ============ -->
+    <section class="join" id="gabung">
+      <div class="container join__inner">
+        <div>
+          <h2>Gabung Komunitas Kami</h2>
+          <p>Dapat info jadwal mabar &amp; turnamen terbaru tiap minggu.</p>
+        </div>
+        <form class="subscribe" id="subscribeForm">
+          <input type="email" required placeholder="Masukkan email kamu" aria-label="Email" />
+          <button class="btn btn--lime btn--sm" type="submit">Gabung Sekarang</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a href="#top" class="logo logo--lg" aria-label="Gaspolin Badminton, ke beranda"><img src="assets/img/logo-gaspolin.png" alt="Logo Gaspolin Badminton" width="64" height="64" /><span class="logo__text"><b>GASPOLIN</b><small>BADMINTON</small></span></a>
+        <p>Dibuat oleh pemain, untuk pemain. Tempat paling gampang untuk cari teman mabar badminton di kotamu.</p>
+        <div class="socials">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.8 2.3 4.5 5 4.8"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 5 2.5-5 2.5v-5Z"/></svg></a>
+          <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Main</h4>
+        <a href="#mabar">Jadwal Mabar</a>
+        <a href="#mabar" data-chip="Sparring">Sparring</a>
+        <a href="#mabar" data-chip="Turnamen">Turnamen</a>
+        <a href="#pemain">Ranking</a>
+      </div>
+      <div>
+        <h4>Lapangan</h4>
+        <a href="#lapangan">Sewa Lapangan</a>
+        <a href="#gabung">Daftarkan GOR</a>
+        <a href="#gabung">Jadi Host</a>
+      </div>
+      <div>
+        <h4>Komunitas</h4>
+        <a href="#berita">Berita</a>
+        <a href="#faq">FAQ</a>
+        <a href="#">Syarat &amp; Ketentuan</a>
+        <a href="#">Kebijakan Privasi</a>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <p>© <span id="year"></span> Gaspolin Badminton. Semua hak dilindungi.</p>
+      <p>Jakarta, Indonesia</p>
+    </div>
+  </footer>
+
+  <!-- ============ MODAL GABUNG MABAR ============ -->
+  <div class="modal" id="joinModal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" data-close aria-label="Tutup">×</button>
+      <span class="tag" id="modalTag">Mabar</span>
+      <h3 id="modalTitle">Gabung Mabar</h3>
+      <p class="modal__meta" id="modalMeta"></p>
+      <form id="joinForm">
+        <label>Nama lengkap<input name="nama" required placeholder="Contoh: Rina Kartika" /></label>
+        <label>Nomor WhatsApp<input name="wa" required inputmode="tel" placeholder="08xxxxxxxxxx" /></label>
+        <label>Level bermain
+          <select name="level"><option>Pemula</option><option>Menengah</option><option>Mahir</option></select>
+        </label>
+        <button class="btn btn--lime btn--block" type="submit">Kirim via WhatsApp</button>
+        <small class="modal__note">Pendaftaran dikirim ke host lewat WhatsApp. Belum ada database, jadi tidak ada data yang disimpan di website.</small>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Simbol raket untuk banner promo -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="frameP" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#a3e635"/>
+      </linearGradient>
+      <pattern id="stringsP" width="13" height="13" patternUnits="userSpaceOnUse">
+        <path d="M0 0H13M0 0V13" stroke="#fff" stroke-width="1.4" stroke-opacity=".8"/>
+      </pattern>
+      <clipPath id="headP"><ellipse cx="150" cy="175" rx="108" ry="146"/></clipPath>
+      <symbol id="promoRacket" viewBox="0 0 300 660">
+        <ellipse cx="150" cy="175" rx="108" ry="146" fill="#ffffff" fill-opacity=".12"/>
+        <rect x="30" y="20" width="240" height="320" fill="url(#stringsP)" clip-path="url(#headP)"/>
+        <ellipse cx="150" cy="175" rx="115" ry="153" fill="none" stroke="url(#frameP)" stroke-width="16"/>
+        <path d="M118 322 L146 392 M182 322 L154 392" stroke="url(#frameP)" stroke-width="10" stroke-linecap="round"/>
+        <rect x="145" y="385" width="10" height="135" rx="5" fill="#111a33"/>
+        <rect x="133" y="512" width="34" height="138" rx="12" fill="#111a33"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
