@@ -155,7 +155,9 @@ function doPost(e) {
    Nomor WA tidak pernah dikirim, hanya nama pendek (mis. "Lin D.").
    ========================================================= */
 function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || 'data';
+  // Huruf besar/kecil & spasi diabaikan; aksi yang tidak dikenal dianggap "data"
+  let action = String((e && e.parameter && e.parameter.action) || 'data').trim().toLowerCase();
+  if (action !== 'counts') action = 'data';
   try {
     if (action === 'counts') return json({ ok: true, events: readCounts() });
     if (action === 'data') {
@@ -167,10 +169,10 @@ function doGet(e) {
         ok: true,
         schedule: sched ? sched.filter(function (x) { return !x.hidden; }).map(publicEvent) : null,
         counts: readCounts(),
-        updated: new Date().toISOString()
+        updated: new Date().toISOString(),
+        version: 'jadwal-v2'
       });
     }
-    return json({ ok: false, message: 'Aksi tidak dikenal.' });
   } catch (err) {
     return json({ ok: false, message: 'Terjadi kesalahan: ' + err.message });
   }

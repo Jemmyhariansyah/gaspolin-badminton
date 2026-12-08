@@ -56,7 +56,12 @@
       eventInfo.textContent = "Memuat jadwal terbaru…";
       return;
     }
-    const list = EVENTS.filter((e) => chip === "Semua" || e.level === chip || e.type === chip).sort((a, b) => {
+    // "Semua Level" ikut tampil di filter Pemula/Menengah/Mahir; rentang level tampil di tiap level yang dicakup
+    const match = (e) =>
+      chip === "Semua" ||
+      e.type === chip ||
+      (chip !== "Turnamen" && (e.levels.includes(chip) || e.levels.includes("Semua Level")));
+    const list = EVENTS.filter(match).sort((a, b) => {
       const done = (e) => (G.status(e) === "selesai" ? 1 : 0);
       return done(a) - done(b) || G.startDate(a) - G.startDate(b);
     });

@@ -65,6 +65,25 @@ window.G = (function () {
   }
   const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
+  /* Level & tipe: huruf besar/kecil bebas, boleh rentang ("Pemula - Menengah") */
+  const LEVEL_WORDS = [
+    ["Pemula", /pemula|beginner|newbie|dasar|basic/i],
+    ["Menengah", /menengah|intermediate|sedang|madya/i],
+    ["Mahir", /mahir|advance|advanced|pro\b|expert|lanjut/i]
+  ];
+  function parseLevels(text) {
+    const t = String(text || "");
+    const found = LEVEL_WORDS.filter(([, re]) => re.test(t)).map(([name]) => name);
+    return found.length ? found : ["Semua Level"];
+  }
+  const levelLabel = (levels) => (levels.length === 3 ? "Semua Level" : levels.join(" – "));
+  function normType(t) {
+    const v = String(t || "").toLowerCase();
+    if (/turnamen|tournament|event|spesial|special|kompetisi|cup|liga/.test(v)) return "Turnamen";
+    if (/sparring/.test(v)) return "Sparring";
+    return "Mabar";
+  }
+
   /** Lengkapi data jadwal: GOR, alamat, hari, default jam/tipe. */
   function enrichEvents() {
     EVENTS.forEach((e) => {
@@ -74,8 +93,9 @@ window.G = (function () {
       e.address = e.address || v.address || e.city;
       e.mapsQuery = e.mapsQuery || v.mapsQuery || [e.venue, e.address && e.address !== e.city ? e.address : e.city].filter(Boolean).join(", ");
       e.facilities = e.facilities || v.facilities || [];
-      e.type = e.type || "Mabar";
-      e.level = e.level || "Semua Level";
+      e.type = normType(e.type);
+      e.levels = parseLevels(e.level);
+      e.level = levelLabel(e.levels);
       e.priceUnit = e.priceUnit || (e.type === "Turnamen" ? "/tim" : "/orang");
       e.quota = Number(e.quota) || 0;
       e.price = Number(e.price) || 0;
@@ -364,7 +384,7 @@ window.G = (function () {
       <li>${ICON.pin}${esc(place(e))}</li>
       <li><b>${rupiah(e.price)}</b>${esc(e.priceUnit)} · sisa ${slotsLeft(e)} slot</li>`;
     const lvl = $("#joinForm select[name=level]");
-    if (["Pemula", "Menengah", "Mahir"].includes(e.level)) lvl.value = e.level;
+    if (e.levels && e.levels[0] !== "Semua Level") lvl.value = e.levels[0];
     $("#joinForm textarea").placeholder = e.type === "Turnamen" ? "Nama pasangan / nama tim" : "Contoh: datang bersama 1 teman";
     $("#modalNote").textContent = sheet.connected
       ? "Data kamu masuk ke daftar peserta. Admin Gaspolin akan menghubungi lewat WhatsApp untuk pembayaran."
