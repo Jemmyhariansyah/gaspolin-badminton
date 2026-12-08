@@ -6,8 +6,24 @@
   const { $, esc, rupiah, initials, palette, media, ICON } = G;
   const root = $("#detail");
 
-  const id = Number(new URLSearchParams(location.search).get("id"));
-  const e = EVENTS.find((x) => x.id === id);
+  const id = new URLSearchParams(location.search).get("id");
+  let built = false;
+  let builtVersion = null;
+  let timer;
+
+  function showLoading() {
+    root.innerHTML = `
+      <section class="d-hero"><div class="container d-hero__inner">
+        <span class="sk sk--light sk--short"></span><span class="sk sk--light sk--h1"></span><span class="sk sk--light"></span>
+      </div></section>
+      <div class="container d-layout"><div class="d-main"><div class="d-cover sk-bg"></div></div>
+      <aside class="d-aside"><div class="d-card"><span class="sk sk--title"></span><span class="sk"></span><span class="sk sk--btn"></span></div></aside></div>`;
+  }
+
+  function build() {
+  const e = G.findEvent(id);
+  built = true;
+  builtVersion = G.sheet.version || "";
 
   if (!e) {
     document.title = "Mabar tidak ditemukan — Gaspolin Badminton";
@@ -26,6 +42,15 @@
   const unit = e.type === "Turnamen" ? "tim" : "peserta";
   const priceUnit = e.priceUnit === "/orang" ? "/peserta" : e.priceUnit;
   const rules = e.rules && e.rules.length ? e.rules : DEFAULT_RULES;
+  const payment = e.payment || CONFIG.payment || "";
+  const descList =
+    e.description && e.description.length
+      ? e.description
+      : [
+          `${e.type === "Turnamen" ? "Event" : "Mabar"} ${
+            String(e.level).toLowerCase() === "semua level" ? "terbuka untuk semua level" : "level " + e.level
+          } bersama komunitas Gaspolin Badminton di ${e.venue}. Datang, main, dan tambah teman baru!`
+        ];
   const mapsQ = encodeURIComponent(e.mapsQuery);
   const adminWa = CONFIG.whatsapp;
   const [h1, h2] = palette(e.id + 1);
@@ -84,17 +109,18 @@
           <div class="d-fact">${ICON.cal}<span>Tanggal</span><b>${G.fmtDate(e)}</b></div>
           <div class="d-fact">${ICON.clock}<span>Jam</span><b>${G.fmtTime(e)}</b></div>
           <div class="d-fact">${SVG.level}<span>Level</span><b>${esc(e.level)}</b></div>
-          <div class="d-fact">${SVG.score}<span>Skor</span><b>${esc(e.score || "-")}</b></div>
+          ${e.score ? `<div class="d-fact">${SVG.score}<span>Skor</span><b>${esc(e.score)}</b></div>` : e.courts ? `<div class="d-fact">${SVG.score}<span>Lapangan</span><b>${esc(e.courts)}</b></div>` : `<div class="d-fact">${SVG.score}<span>Kuota</span><b>${e.quota} ${unit}</b></div>`}
         </div>
 
         <section class="d-sec">
           <h2 class="d-title">Tentang ${e.type === "Turnamen" ? "Turnamen" : "Mabar"}</h2>
-          <div class="d-desc">${(e.description || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+          <div class="d-desc">${descList.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
           <ul class="d-kv">
             <li><span>Biaya</span><b>${rupiah(e.price)}${esc(priceUnit)}</b></li>
             <li><span>Kuota</span><b>${e.quota} ${unit}</b></li>
             <li><span>Lokasi</span><b>${esc(e.venue)}</b></li>
-            <li><span>Pembayaran</span><b>Transfer, QRIS, atau tunai ke admin</b></li>
+            ${e.courts ? `<li><span>Lapangan</span><b>${esc(e.courts)}</b></li>` : ""}
+            <li><span>Pembayaran</span><b>${payment ? "Transfer ke " + esc(payment) : "Transfer, QRIS, atau tunai ke admin"}</b></li>
           </ul>
         </section>
 
@@ -120,8 +146,8 @@
 
         <section class="d-sec">
           <h2 class="d-title">Lokasi</h2>
-          <p class="d-addr"><b>${esc(e.venue)}</b><br />${esc(e.address)}</p>
-          <a class="d-link" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}" target="_blank" rel="noopener">Petunjuk Jalan ${SVG.arrow}</a>
+          <p class="d-addr"><b>${esc(e.venue)}</b>${e.address ? "<br />" + esc(e.address) : ""}</p>
+          <a class="d-link" href="${e.mapsUrl ? esc(e.mapsUrl) : "https://www.google.com/maps/dir/?api=1&destination=" + mapsQ}" target="_blank" rel="noopener">Petunjuk Jalan ${SVG.arrow}</a>
           <div class="d-map">
             <iframe title="Peta lokasi ${esc(e.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://maps.google.com/maps?q=${mapsQ}&z=15&output=embed"></iframe>
@@ -135,10 +161,18 @@
           <p class="d-left" id="asideLeft"></p>
           <div class="slots__bar d-bar"><span id="asideBar"></span></div>
           <div id="asideBtn"></div>
-          <p class="d-note">${SVG.info}<span>Pembayaran ke admin Gaspolin (transfer, QRIS, atau tunai) setelah pendaftaran dikonfirmasi.</span></p>
+          ${
+            payment
+              ? `<div class="pay-box">
+                  <span class="pay-box__label">Pembayaran via transfer</span>
+                  <div class="pay-box__row"><b>${esc(payment)}</b><button type="button" class="pay-box__copy" data-copy="${esc(payment)}">Salin</button></div>
+                  <small>Transfer setelah mendaftar, lalu kirim bukti ke admin lewat WhatsApp.</small>
+                </div>`
+              : `<p class="d-note">${SVG.info}<span>Pembayaran ke admin Gaspolin (transfer, QRIS, atau tunai) setelah pendaftaran dikonfirmasi.</span></p>`
+          }
           <hr />
           <div class="d-info">${ICON.cal}<div><b>Waktu &amp; Tanggal</b><span>${G.fmtDate(e)} · ${G.fmtTime(e)}</span></div></div>
-          <div class="d-info">${ICON.pin}<div><b>Lapangan</b><span>${esc(e.venue)}, ${esc(e.address)}</span></div></div>
+          <div class="d-info">${ICON.pin}<div><b>Lapangan</b><span>${esc([e.venue, e.address].filter(Boolean).join(", "))}</span></div></div>
           <div class="d-actions">
             <a class="btn btn--outline btn--sm" href="${gcal}" target="_blank" rel="noopener">${SVG.plus}Kalender</a>
             <button class="btn btn--outline btn--sm" type="button" id="shareBtn">${SVG.share}Bagikan</button>
@@ -202,12 +236,12 @@
     $("#asideBar").style.width = pct + "%";
     const btnHtml =
       st === "buka"
-        ? `<button class="btn btn--lime btn--block btn--lg" data-join="${e.id}">${e.type === "Turnamen" ? "Daftar Tim" : "Gabung Main Bareng"}</button>`
+        ? `<button class="btn btn--lime btn--block btn--lg" data-join="${esc(e.id)}">${e.type === "Turnamen" ? "Daftar Tim" : "Gabung Main Bareng"}</button>`
         : `<span class="btn btn--block btn--lg btn--disabled">${G.STATUS_LABEL[st]}</span>`;
     $("#asideBtn").innerHTML = btnHtml;
     $("#mBtn").innerHTML =
       st === "buka"
-        ? `<button class="btn btn--lime" data-join="${e.id}">${e.type === "Turnamen" ? "Daftar" : "Gabung"}</button>`
+        ? `<button class="btn btn--lime" data-join="${esc(e.id)}">${e.type === "Turnamen" ? "Daftar" : "Gabung"}</button>`
         : `<span class="btn btn--disabled">${G.STATUS_LABEL[st]}</span>`;
     $("#mLeft").textContent = st === "buka" ? `Sisa ${left} slot` : "";
 
@@ -282,9 +316,22 @@
 
   renderDynamic();
   renderReco();
-  setInterval(renderDynamic, 60000); // perbarui countdown tiap menit
-  document.addEventListener("gaspolin:counts", () => {
+  clearInterval(timer);
+  timer = setInterval(renderDynamic, 60000); // perbarui countdown tiap menit
+  G.refresh = () => {
     renderDynamic();
     renderReco();
+  };
+  }
+
+  // Tunggu jadwal dari Google Sheet (kalau terhubung), lalu bangun halaman
+  if (G.sheet.loading) showLoading();
+  else build();
+  document.addEventListener("gaspolin:counts", () => {
+    if (G.sheet.loading) return;
+    if (!built) return build();
+    // jadwal dari sheet bisa berubah (judul, jam, dll) -> bangun ulang kalau data jadwal berganti
+    if (G.sheet.fromSheet && (G.sheet.version || "") !== builtVersion) return build();
+    if (G.refresh) G.refresh();
   });
 })();

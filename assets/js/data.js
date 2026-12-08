@@ -15,6 +15,8 @@ const CONFIG = {
   whatsapp: "6281234567890",
   // Link undangan grup WhatsApp komunitas. Kosongkan = tombol chat admin.
   whatsappGroup: "",
+  // Info rekening default (dipakai kalau jadwal tidak punya kolom "rekening" sendiri)
+  payment: "",
   // Akun media sosial (kosongkan jika tidak ada)
   instagram: "",
   tiktok: "",

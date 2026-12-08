@@ -58,15 +58,38 @@ window.G = (function () {
   }
 
   /* ---------- Data mabar: venue, tanggal, status ---------- */
-  const venueOf = (e) => VENUES.find((v) => v.id === e.venueId) || {};
-  EVENTS.forEach((e) => {
-    const v = venueOf(e);
-    e.venue = e.venue || v.name || "-";
-    e.city = e.city || v.city || "";
-    e.address = e.address || v.address || e.city;
-    e.mapsQuery = e.mapsQuery || v.mapsQuery || `${e.venue}, ${e.city}`;
-  });
+  const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  function venueOf(e) {
+    if (e.venueName) return VENUES.find((v) => norm(v.name) === norm(e.venueName)) || {};
+    return VENUES.find((v) => v.id === e.venueId) || {};
+  }
+  const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
+  /** Lengkapi data jadwal: GOR, alamat, hari, default jam/tipe. */
+  function enrichEvents() {
+    EVENTS.forEach((e) => {
+      const v = venueOf(e);
+      e.venue = e.venueName || v.name || e.venue || "-";
+      e.city = v.city || e.city || "";
+      e.address = e.address || v.address || e.city;
+      e.mapsQuery = e.mapsQuery || v.mapsQuery || [e.venue, e.address && e.address !== e.city ? e.address : e.city].filter(Boolean).join(", ");
+      e.facilities = e.facilities || v.facilities || [];
+      e.type = e.type || "Mabar";
+      e.level = e.level || "Semua Level";
+      e.priceUnit = e.priceUnit || (e.type === "Turnamen" ? "/tim" : "/orang");
+      e.quota = Number(e.quota) || 0;
+      e.price = Number(e.price) || 0;
+      if (!e.start) { e.start = "00:00"; e.end = "23:59"; e.noTime = true; }
+      if (!e.end) {
+        const [h, m] = e.start.split(":").map(Number);
+        e.end = `${String(Math.min(23, h + 2)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+      if (e.dateISO) e.day = DAY_NAMES[new Date(`${e.dateISO}T12:00:00+07:00`).getUTCDay()];
+    });
+  }
+  enrichEvents();
+
+  const place = (e) => [e.venue, e.city].filter(Boolean).join(", ");
   const startDate = (e) => new Date(`${e.dateISO}T${e.start}:00+07:00`);
   const endDate = (e) => new Date(`${e.endDateISO || e.dateISO}T${e.end}:00+07:00`);
   const fmtDay = (d, withYear = true) =>
@@ -77,24 +100,33 @@ window.G = (function () {
     if (e.endDateISO && e.endDateISO !== e.dateISO) return `${fmtDay(startDate(e), false)} – ${fmtDay(endDate(e))}`;
     return fmtDay(startDate(e));
   }
-  const fmtTime = (e) => `${e.start.replace(":", ".")} – ${e.end.replace(":", ".")} WIB`;
-  const detailUrl = (e) => `mabar.html?id=${e.id}`;
+  const fmtTime = (e) => (e.noTime ? "Jam menyusul" : `${e.start.replace(":", ".")} – ${e.end.replace(":", ".")} WIB`);
+  const detailUrl = (e) => `mabar.html?id=${encodeURIComponent(e.id)}`;
+  const findEvent = (id) => EVENTS.find((x) => String(x.id) === String(id));
 
   /* ---------- Google Sheet ---------- */
-  const sheet = { connected: typeof CONFIG !== "undefined" && !!CONFIG.sheetUrl, loaded: false, data: {} };
+  const sheet = {
+    connected: typeof CONFIG !== "undefined" && !!CONFIG.sheetUrl,
+    loaded: false,
+    fromSheet: false, // true jika jadwal diambil dari tab Jadwal
+    loading: false,   // true selama data pertama belum datang
+    data: {}
+  };
+  sheet.loading = sheet.connected;
   const sheetEntry = (e) => sheet.data[String(e.id)] || { count: 0, names: [] };
-  const filled = (e) => (e.filled || 0) + sheetEntry(e).count;
-  const slotsLeft = (e) => Math.max(0, e.quota - filled(e));
+  const filled = (e) => (Number(e.filled) || 0) + sheetEntry(e).count;
+  const slotsLeft = (e) => (e.quota ? Math.max(0, e.quota - filled(e)) : 99);
   const participants = (e) => sheetEntry(e).names || [];
 
   function status(e) {
     const now = Date.now();
     if (now > endDate(e).getTime()) return "selesai";
     if (now >= startDate(e).getTime()) return "berlangsung";
-    if (slotsLeft(e) === 0) return "penuh";
+    if (e.closed) return "tutup";
+    if (e.quota && slotsLeft(e) === 0) return "penuh";
     return "buka";
   }
-  const STATUS_LABEL = { selesai: "Sudah Selesai", berlangsung: "Sedang Berlangsung", penuh: "Kuota Penuh", buka: "" };
+  const STATUS_LABEL = { selesai: "Sudah Selesai", berlangsung: "Sedang Berlangsung", penuh: "Kuota Penuh", tutup: "Pendaftaran Ditutup", buka: "" };
 
   function fetchWithTimeout(url, opts = {}, ms = 15000) {
     const ctrl = new AbortController();
@@ -102,20 +134,68 @@ window.G = (function () {
     return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
   }
 
-  async function loadCounts() {
+  /** Ganti isi EVENTS dengan jadwal dari tab Jadwal (digabung dengan template SESSIONS). */
+  function applySchedule(list) {
+    const merged = list.map((raw) => {
+      const base = (raw.session && typeof SESSIONS !== "undefined" && SESSIONS[raw.session]) || {};
+      const e = { ...base };
+      Object.keys(raw).forEach((k) => {
+        if (k !== "session" && k !== "venue") e[k] = raw[k];
+      });
+      if (raw.venue) e.venueName = raw.venue;
+      else if (base.venueId) e.venueName = (VENUES.find((v) => v.id === base.venueId) || {}).name;
+      if (!raw.title && !base.title) e.title = `Mabar ${raw.level || ""}`.trim();
+      if (raw.id && /^\d+$/.test(String(raw.id))) e.id = Number(raw.id);
+      return e;
+    });
+    EVENTS.splice(0, EVENTS.length, ...merged);
+    enrichEvents();
+  }
+
+  const CACHE_KEY = "gaspolin:data:v1";
+  function applyData(json) {
+    if (Array.isArray(json.schedule)) {
+      applySchedule(json.schedule);
+      sheet.fromSheet = true;
+    }
+    sheet.data = json.counts || json.events || {};
+    sheet.version = Array.isArray(json.schedule) ? JSON.stringify(json.schedule) : ""; // berubah hanya jika isi jadwal berubah
+    sheet.loaded = true;
+    sheet.loading = false;
+    document.dispatchEvent(new CustomEvent("gaspolin:counts"));
+  }
+
+  /** Ambil jadwal + jumlah peserta dari Google Sheet (tampilkan cache dulu kalau ada). */
+  async function loadData() {
     if (!sheet.connected) return;
+    if (!sheet.loaded) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (cached && Date.now() - cached.t < 12 * 36e5) applyData(cached.d);
+      } catch (err) { /* storage tidak tersedia */ }
+    }
     try {
-      const res = await fetchWithTimeout(`${CONFIG.sheetUrl}?action=counts&t=${Date.now()}`);
+      const res = await fetchWithTimeout(`${CONFIG.sheetUrl}?action=data&t=${Date.now()}`);
       const json = await res.json();
-      if (json.ok) {
-        sheet.data = json.events || {};
-        sheet.loaded = true;
+      if (!json.ok) throw new Error(json.message || "Respons tidak valid");
+      applyData(json);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: json })); } catch (err) { /* abaikan */ }
+    } catch (err) {
+      console.warn("[Gaspolin] Gagal memuat data dari Google Sheet:", err);
+      if (sheet.loading) {
+        sheet.loading = false; // tampilkan jadwal cadangan dari data.js
         document.dispatchEvent(new CustomEvent("gaspolin:counts"));
       }
-    } catch (err) {
-      console.warn("[Gaspolin] Gagal memuat data peserta dari Google Sheet:", err);
     }
   }
+  const loadCounts = loadData;
+
+  /* Kartu placeholder saat jadwal sedang dimuat */
+  const skeletonCard = () => `
+    <article class="card event is-skeleton" aria-hidden="true">
+      <div class="card__media"></div>
+      <div class="card__body"><span class="sk sk--title"></span><span class="sk"></span><span class="sk sk--short"></span><span class="sk sk--btn"></span></div>
+    </article>`;
 
   async function submitRegistration(payload) {
     const body = JSON.stringify(payload); // dikirim sebagai text/plain agar tidak kena preflight CORS
@@ -166,7 +246,7 @@ window.G = (function () {
   function joinButton(e, size = "sm") {
     const st = status(e);
     if (st !== "buka") return `<span class="btn btn--${size} btn--disabled">${STATUS_LABEL[st]}</span>`;
-    return `<button class="btn btn--lime btn--${size}" data-join="${e.id}">${e.type === "Turnamen" ? "Daftar Tim" : "Gabung"}</button>`;
+    return `<button class="btn btn--lime btn--${size}" data-join="${esc(e.id)}">${e.type === "Turnamen" ? "Daftar Tim" : "Gabung"}</button>`;
   }
 
   function eventCard(e) {
@@ -188,7 +268,7 @@ window.G = (function () {
             <span class="tag tag--outline">${e.type === "Turnamen" ? "Event Spesial" : "Sesi " + esc(e.day || "Rutin")}</span>
           </div>
           <ul class="meta">
-            <li>${ICON.pin}${esc(e.venue)}, ${esc(e.city)}</li>
+            <li>${ICON.pin}${esc(place(e))}</li>
             <li>${ICON.cal}${fmtDate(e)}</li>
             <li>${ICON.clock}${fmtTime(e)}</li>
           </ul>
@@ -244,6 +324,7 @@ window.G = (function () {
             <h3>Pendaftaran Berhasil!</h3>
             <p class="success-text" id="successText"></p>
             <dl class="success-detail" id="successDetail"></dl>
+            <div id="successPay"></div>
             <div class="success-actions">
               <a class="btn btn--dark btn--block" id="successWa" target="_blank" rel="noopener">Konfirmasi ke Admin via WhatsApp</a>
               <button class="btn btn--ghost btn--block" type="button" data-close>Tutup</button>
@@ -280,7 +361,7 @@ window.G = (function () {
     $("#modalTitle").textContent = e.title;
     $("#modalSummary").innerHTML = `
       <li>${ICON.cal}${fmtDate(e)}, ${fmtTime(e)}</li>
-      <li>${ICON.pin}${esc(e.venue)}, ${esc(e.city)}</li>
+      <li>${ICON.pin}${esc(place(e))}</li>
       <li><b>${rupiah(e.price)}</b>${esc(e.priceUnit)} · sisa ${slotsLeft(e)} slot</li>`;
     const lvl = $("#joinForm select[name=level]");
     if (["Pemula", "Menengah", "Mahir"].includes(e.level)) lvl.value = e.level;
@@ -332,8 +413,9 @@ window.G = (function () {
     const jadwal = `${fmtDate(e)}, ${fmtTime(e)}`;
     const waText =
       `Halo Admin ${CONFIG.brand}, saya sudah daftar "${e.title}".\n` +
-      `Jadwal: ${jadwal}\nLokasi: ${e.venue}, ${e.city}\n\n` +
-      `Nama: ${nama}\nNo. WA: ${wa}\nLevel: ${level}` + (catatan ? `\nCatatan: ${catatan}` : "");
+      `Jadwal: ${jadwal}\nLokasi: ${place(e)}\n\n` +
+      `Nama: ${nama}\nNo. WA: ${wa}\nLevel: ${level}` + (catatan ? `\nCatatan: ${catatan}` : "") +
+      (e.payment || CONFIG.payment ? `\n\nBerikut bukti transfernya:` : "");
 
     // Tanpa Google Sheet -> kirim lewat WhatsApp seperti sebelumnya
     if (!sheet.connected) {
@@ -381,16 +463,43 @@ window.G = (function () {
       <div><dt>Jadwal</dt><dd>${esc(jadwal)}</dd></div>
       <div><dt>Nama</dt><dd>${esc(nama)}</dd></div>
       <div><dt>Status</dt><dd><span class="tag tag--amber">${esc(res.status || "Belum Lunas")}</span></dd></div>`;
+    const pay = e.payment || CONFIG.payment || "";
+    $("#successPay").innerHTML = pay
+      ? `<div class="pay-box pay-box--modal">
+          <span class="pay-box__label">Silakan transfer ${rupiah(e.price)}${esc(e.priceUnit)} ke</span>
+          <div class="pay-box__row"><b>${esc(pay)}</b><button type="button" class="pay-box__copy" data-copy="${esc(pay)}">Salin</button></div>
+          <small>Lalu kirim bukti transfer lewat tombol WhatsApp di bawah.</small>
+        </div>`
+      : "";
     $("#successWa").href = waLink(waText, e.hostWa);
     showView("success");
   }
+
+  // Tombol "Salin" (nomor rekening, dll)
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("[data-copy]");
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+    } catch (err) {
+      const ta = document.createElement("textarea");
+      ta.value = btn.dataset.copy;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e2) { /* abaikan */ }
+      ta.remove();
+    }
+    const old = btn.textContent;
+    btn.textContent = "Tersalin ✓";
+    setTimeout(() => (btn.textContent = old), 1800);
+  });
 
   // Semua tombol [data-join] di halaman mana pun membuka modal
   document.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-join]");
     if (!btn) return;
     ev.preventDefault();
-    openJoin(EVENTS.find((x) => x.id === +btn.dataset.join));
+    openJoin(findEvent(btn.dataset.join));
   });
 
   /* ---------- Header (semua halaman) ---------- */
@@ -437,13 +546,13 @@ window.G = (function () {
   document.addEventListener("DOMContentLoaded", () => {
     initHeader();
     initLinks();
-    loadCounts();
+    loadData();
   });
 
   return {
     $, $$, esc, rupiah, initials, palette, courtArt, media, ICON,
-    venueOf, startDate, endDate, fmtDate, fmtTime, detailUrl,
-    sheet, filled, slotsLeft, participants, status, STATUS_LABEL, loadCounts,
+    venueOf, startDate, endDate, fmtDate, fmtTime, detailUrl, findEvent, place, skeletonCard,
+    sheet, filled, slotsLeft, participants, status, STATUS_LABEL, loadCounts, loadData,
     waLink, openWhatsApp, toast, eventCard, joinButton, openJoin
   };
 })();

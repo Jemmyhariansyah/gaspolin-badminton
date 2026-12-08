@@ -15,6 +15,11 @@
 
   function renderNext() {
     const box = $("#nextMabar");
+    if (G.sheet.loading) {
+      box.innerHTML = `<span class="next-card__label"><span class="live-dot"></span>Memuat jadwal terbaru…</span><div class="next-card__row"><div class="next-card__date sk-bg"></div><div class="next-card__info"><span class="sk sk--title"></span><span class="sk sk--short"></span></div></div>`;
+      box.hidden = false;
+      return;
+    }
     const e = upcoming().find((x) => x.type !== "Turnamen") || upcoming()[0];
     if (!e) return (box.hidden = true);
     const d = G.startDate(e);
@@ -45,6 +50,12 @@
   let chip = "Semua";
 
   function renderEvents(keepScroll) {
+    if (G.sheet.loading) {
+      eventTrack.innerHTML = Array.from({ length: 4 }, G.skeletonCard).join("");
+      eventEmpty.hidden = true;
+      eventInfo.textContent = "Memuat jadwal terbaru…";
+      return;
+    }
     const list = EVENTS.filter((e) => chip === "Semua" || e.level === chip || e.type === chip).sort((a, b) => {
       const done = (e) => (G.status(e) === "selesai" ? 1 : 0);
       return done(a) - done(b) || G.startDate(a) - G.startDate(b);
@@ -73,7 +84,7 @@
     $("#routineGrid").innerHTML = Object.values(SESSIONS)
       .map((s) => {
         const v = VENUES.find((x) => x.id === s.venueId) || {};
-        const next = upcoming().find((e) => e.day === s.day && e.venueId === s.venueId);
+        const next = upcoming().find((e) => e.day === s.day && e.venue === v.name && e.type !== "Turnamen");
         const [c1, c2] = DAY_COLORS[s.day] || ["#0f1b3d", "#1d4ed8"];
         const q = encodeURIComponent(v.mapsQuery || `${v.name}, ${v.city}`);
         return `
@@ -109,9 +120,12 @@
 
   /* ---------- Banner event spesial ---------- */
   function renderPromo() {
-    const e = EVENTS.find((x) => x.id === FEATURED_EVENT_ID);
     const sec = $("#event-spesial");
-    if (!e || G.status(e) === "selesai") return (sec.hidden = true);
+    // Prioritas: baris dengan kolom Banner = Ya di sheet, lalu FEATURED_EVENT_ID di data.js
+    const e =
+      upcoming().find((x) => x.featured) ||
+      (G.sheet.fromSheet ? null : EVENTS.find((x) => String(x.id) === String(FEATURED_EVENT_ID)));
+    if (G.sheet.loading || !e || G.status(e) === "selesai") return (sec.hidden = true);
     sec.hidden = false;
     $("#promoDate").textContent = `${G.fmtDate(e)} · ${e.venue}`;
     $("#promoTitle").textContent = e.title;

@@ -51,6 +51,7 @@ Semua konten yang sering berubah ada di **`assets/js/data.js`**:
 |---|---|
 | Nomor WhatsApp admin | `CONFIG.whatsapp` (format `628xxxx`, tanpa `+`) |
 | Link grup WhatsApp | `CONFIG.whatsappGroup` (kosong = tombol chat admin) |
+| Rekening default | `CONFIG.payment` (dipakai kalau jadwal tidak punya kolom rekening) |
 | Instagram / TikTok / YouTube | `CONFIG.instagram`, `CONFIG.tiktok`, `CONFIG.youtube` (kosong = ikon disembunyikan) |
 | Angka di hero | `CONFIG.stats` |
 | URL Google Sheet (Apps Script) | `CONFIG.sheetUrl` |
@@ -63,7 +64,7 @@ Semua konten yang sering berubah ada di **`assets/js/data.js`**:
 | Member teraktif | `PLAYERS` |
 | FAQ | `FAQ` |
 
-### Menambah jadwal mabar minggu depan
+### Menambah jadwal mabar di `data.js` (kalau tidak memakai tab Jadwal di Google Sheet)
 
 Detail sesi rutin cukup ditulis sekali di `SESSIONS`. Untuk jadwal baru, salin satu baris di `EVENTS` lalu ganti `id` dan tanggalnya:
 
@@ -106,9 +107,68 @@ Kolom dicocokkan berdasarkan **nama header di baris 1**. Kalau sheet kamu baru p
 
 **Privasi:** halaman web hanya menampilkan nama pendek peserta (mis. "Lin D."). Nomor WhatsApp tidak pernah dikirim ke website. Spreadsheet tetap privat, tidak perlu dibagikan ke publik.
 
-**Kalau kode Apps Script diubah:** buka **Deploy → Manage deployments** → ikon pensil → *Version*: **New version** → **Deploy**. URL tetap sama.
+**Kalau kode Apps Script diubah (termasuk saat update ke versi yang membaca tab Jadwal):** buka **Deploy → Manage deployments** → ikon pensil → *Version*: **New version** → **Deploy**. URL tetap sama.
 
 > Catatan: baris lama yang kolom `ID Mabar`-nya kosong tidak dihitung ke mabar mana pun.
+
+## Mengelola jadwal dari Google Sheet (tab "Jadwal")
+
+Kalau spreadsheet punya tab bernama **Jadwal** (atau nama tab yang mengandung kata "jadwal"), website otomatis mengambil jadwal dari sana dan **mengabaikan `EVENTS` di `data.js`**. Admin cukup edit sheet, lalu website ikut berubah dalam beberapa detik setelah halaman di-refresh. Tidak perlu upload ulang ke GitHub.
+
+Belum punya tab Jadwal? Di Apps Script, pilih fungsi **`buatTabJadwal`** di toolbar lalu klik **Run**. Tab contoh akan dibuat.
+
+### Dua format yang didukung
+
+**Format ke bawah** (label di kolom A, satu jadwal per kolom). Cocok kalau jadwalnya sedikit:
+
+| A | B | C |
+|---|---|---|
+| judul | Mabar Badminton Rutin | Mabar Minggu Pagi |
+| tanggal | Sabtu, 12 Desember 2026 | 13/12/2026 |
+| jam | 19.00 - 22.00 WIB | 07.00 - 10.00 |
+| lapangan | 2 Lapangan | 3 Lapangan |
+| gor | GOR Badminton | GOR Tebet |
+| maps | https://maps.google.com/?q=GOR+Badminton | |
+| biaya | Rp 35.000 / orang | Rp 30.000 / orang |
+| rekening | BCA 1234567890 a.n. Admin Mabar | BCA 1234567890 a.n. Admin Mabar |
+| kuota | 16 | 20 |
+| ID | 1 *(otomatis)* | 2 *(otomatis)* |
+
+Tambah jadwal baru = isi kolom berikutnya (C, D, E, ...).
+
+**Format ke samping** (judul kolom di baris 1, satu jadwal per baris). Cocok kalau jadwalnya banyak. Ini format yang dibuat oleh `buatTabJadwal`.
+
+Script mendeteksi format secara otomatis.
+
+**Kolom yang dikenali** (urutan bebas, huruf besar/kecil dan spasi diabaikan; nama lain di kurung juga dikenali):
+
+| Kolom | Wajib? | Isi / contoh |
+|---|---|---|
+| **Tanggal** (Tgl, Hari/Tanggal) | ✅ | `2026-12-09`, `09/12/2026`, `9 Des 2026`, atau format tanggal Sheets |
+| **Jam Mulai** & **Jam Selesai** — atau satu kolom **Jam** (Waktu) | disarankan | `19:00` / `19.00`, atau `19.00 - 22.00` di kolom Jam |
+| **Judul** (Nama Mabar, Nama, Acara) | disarankan | `Mabar Rabu Malam` |
+| **GOR** (Lokasi, Tempat) | disarankan | `GOR Bulungan`. Kalau namanya sama dengan di `VENUES`, alamat & fasilitas ikut terisi |
+| **Level** (Tingkat) | | `Pemula`, `Menengah`, `Mahir`, `Semua Level` |
+| **Kuota** (Slot, Kapasitas) | | `16` |
+| **Harga** (Biaya, HTM) | | `40000`, `Rp40.000`, atau `Rp 35.000 / orang` (satuan setelah `/` ikut terbaca) |
+| **Tipe** (Jenis) | | `Mabar` (default) atau `Turnamen` |
+| **Sesi** | | `rabu` / `jumat` / `minggu`: kolom yang kosong diisi dari template `SESSIONS` di `data.js` |
+| **Tampilkan** (Status) | | `Ya`/kosong = tampil · `Tutup`/`Penuh` = tampil tapi tidak bisa daftar · `Tidak`/`Sembunyikan`/`Batal` = disembunyikan |
+| **Banner** (Unggulan) | | `Ya` = tampil di banner event spesial beranda |
+| **Terisi Offline** | | jumlah peserta yang daftar langsung ke admin |
+| **Lapangan** | | jumlah lapangan, mis. `2 Lapangan` |
+| **Rekening** (No Rek, Pembayaran) | | mis. `BCA 1234567890 a.n. Admin Mabar`. Tampil di halaman detail dan layar sukses daftar, lengkap dengan tombol *Salin* |
+| **Alamat**, **Link Maps** | | alamat, atau link Google Maps (tombol Petunjuk Jalan), atau koordinat `-6.24,106.80` |
+| **Koordinator** (PIC), **Skor** (Format), **Deskripsi** (Keterangan) | | deskripsi boleh beberapa baris (Alt+Enter) |
+| **Sudah Termasuk**, **Peraturan** | | pisahkan dengan baris baru atau `;` |
+| **Gambar** (Foto) | | link gambar (opsional) |
+| **ID** | otomatis | dibuat sendiri oleh script. **Jangan diubah** setelah ada pendaftar, karena dipakai di kolom *ID Mabar* tab pendaftaran |
+
+Baris tanpa tanggal dilewati. Jadwal yang sudah lewat otomatis berlabel *Sudah Selesai*.
+
+Bagian **Jadwal Rutin & Lokasi** di beranda tetap diambil dari `SESSIONS` dan `VENUES` di `data.js`, karena jarang berubah.
+
+> Jadwal disimpan sementara di browser pengunjung, jadi kunjungan berikutnya langsung tampil lalu diperbarui di belakang layar. Kalau Google Sheet sedang tidak bisa diakses dan belum ada simpanan, website memakai `EVENTS` di `data.js` sebagai cadangan.
 
 ## Menjalankan secara lokal
 
@@ -136,6 +196,5 @@ Website akan tayang di `https://USERNAME.github.io/gaspolin-badminton/`.
 
 ## Rencana berikutnya (saat sudah ada backend)
 
-- Ambil daftar jadwal mabar dari sheet/API juga (sekarang masih di `data.js`).
 - Pembayaran online (QRIS/payment gateway) yang otomatis mengubah status menjadi Lunas.
 - Login member, booking lapangan, serta input skor untuk ranking.
